@@ -1,5 +1,5 @@
 execution:
-  max_concurrent_workers: 4
+  max_concurrent_workers: 2
   default_task_timeout_seconds: 300
   default_max_retries: 2
   default_max_agent_steps: 25

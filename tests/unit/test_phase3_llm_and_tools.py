@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from dag_agent.config import load_models_config, load_policies_config
-from dag_agent.llm import ModelRouter, extract_json_object
+from dag_agent.llm import LiteLLMClient, ModelRouter, extract_json_object
 from dag_agent.schemas import (
     AgentSpec,
     ModelConfig,
@@ -32,6 +32,16 @@ def test_extract_json_object_handles_fences_and_think_blocks() -> None:
     raw = '<think>reasoning here</think>\n```json\n{"status": "ok", "count": 3}\n```'
     parsed = extract_json_object(raw)
     assert parsed == {"status": "ok", "count": 3}
+
+
+def test_parse_rate_limit_retry_after() -> None:
+    msg = "Rate limit reached ... Please try again in 1.9125s."
+    wait_s = LiteLLMClient._parse_retry_after_seconds(msg, attempt=0)
+    assert 2.9 <= wait_s <= 3.0
+
+    msg_ms = "Rate limit reached ... Please try again in 500ms."
+    wait_ms = LiteLLMClient._parse_retry_after_seconds(msg_ms, attempt=0)
+    assert 1.4 <= wait_ms <= 1.6
 
 
 @pytest.mark.asyncio

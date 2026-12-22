@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 from typing import Any, Protocol
@@ -70,11 +71,29 @@ def extract_json_object(text: str) -> dict[str, Any]:
 class LiteLLMClient:
     """Production async client using LiteLLM (supports Groq, OpenAI, Anthropic, Gemini, Ollama)."""
 
-    def __init__(self, models_config: ModelsRegistryConfig | None = None) -> None:
+    def __init__(
+        self,
+        models_config: ModelsRegistryConfig | None = None,
+        *,
+        max_rate_limit_retries: int = 6,
+    ) -> None:
+        self.max_rate_limit_retries = max_rate_limit_retries
         self._pricing: dict[str, ModelEntry] = {}
         if models_config:
             for entry in models_config.models:
                 self._pricing[entry.litellm_model] = entry
+
+    @staticmethod
+    def _parse_retry_after_seconds(error_text: str, attempt: int) -> float:
+        """Extract wait duration from provider 429 messages (e.g. 'try again in 1.9125s' or '500ms')."""
+        sec_match = re.search(r"try again in\s+([0-9]+(?:\.[0-9]+)?)\s*s\b", error_text, re.IGNORECASE)
+        if sec_match:
+            return min(float(sec_match.group(1)) + 1.0, 65.0)
+        ms_match = re.search(r"try again in\s+([0-9]+(?:\.[0-9]+)?)\s*ms\b", error_text, re.IGNORECASE)
+        if ms_match:
+            return min(float(ms_match.group(1)) / 1000.0 + 1.0, 65.0)
+        # Exponential backoff fallback
+        return min(3.0 * (2**attempt), 45.0)
 
     def _estimate_cost(self, model: str, prompt_tokens: int, completion_tokens: int) -> float:
         entry = self._pricing.get(model)
@@ -110,7 +129,25 @@ class LiteLLMClient:
         if json_mode and not tools:
             kwargs["response_format"] = {"type": "json_object"}
 
-        raw = await litellm.acompletion(**kwargs)
+        raw = None
+        for attempt in range(self.max_rate_limit_retries + 1):
+            try:
+                raw = await litellm.acompletion(**kwargs)
+                break
+            except Exception as exc:
+                err_str = str(exc)
+                is_rate_limit = (
+                    isinstance(exc, getattr(litellm, "RateLimitError", ()))
+                    or "429" in err_str
+                    or "rate_limit_exceeded" in err_str
+                )
+                if is_rate_limit and attempt < self.max_rate_limit_retries:
+                    wait_s = self._parse_retry_after_seconds(err_str, attempt)
+                    await asyncio.sleep(wait_s)
+                    continue
+                raise
+
+        assert raw is not None
         choice = raw.choices[0]
         msg = choice.message
 

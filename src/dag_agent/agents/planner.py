@@ -130,7 +130,7 @@ class PlannerAgent:
             ],
             model=self._planner_model(),
             temperature=0.1,
-            max_tokens=4096,
+            max_tokens=2048,
             json_mode=True,
         )
         data = extract_json_object(resp.content)
@@ -171,7 +171,7 @@ class PlannerAgent:
                 messages=messages,
                 model=self._planner_model(),
                 temperature=0.15,
-                max_tokens=6144,
+                max_tokens=3072,
                 json_mode=True,
             )
             try:

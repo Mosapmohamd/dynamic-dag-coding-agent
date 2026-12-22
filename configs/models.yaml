@@ -19,7 +19,7 @@ models:
       - documentation
       - scaffolding
     context_window: 131072
-    max_output_tokens: 8192
+    max_output_tokens: 2560
     cost_per_1k_input_usd: 0.00015
     cost_per_1k_output_usd: 0.00075
     supports_tool_calling: true
@@ -39,7 +39,7 @@ models:
       - verification
       - integration
     context_window: 131072
-    max_output_tokens: 8192
+    max_output_tokens: 2560
     cost_per_1k_input_usd: 0.00059
     cost_per_1k_output_usd: 0.00079
     supports_tool_calling: true
