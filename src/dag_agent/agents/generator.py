@@ -189,9 +189,8 @@ class SubagentGenerator:
             f"Authorized Tools: {', '.join(allowed_tools)}\n"
             f"Authorized Write Paths: {', '.join(write_paths)}\n\n"
             "Instructions:\n"
-            "1. Inspect the existing workspace files first if needed using list_files/read_file.\n"
+            "1. Call list_files at most ONCE at the beginning if you need to inspect existing files. Never repeat identical list_files or read_file calls.\n"
             "2. Implement clean, complete, production-quality code matching every acceptance criterion.\n"
             "3. Only write files within your authorized write paths.\n"
-            "4. When all deliverables are written and verified, respond with a concise final summary "
-            "without calling further tools."
+            "4. As soon as all expected output files are written (and verified if commands are specified), stop calling tools immediately and return a concise final summary."
         )

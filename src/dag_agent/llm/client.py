@@ -141,7 +141,8 @@ class LiteLLMClient:
                     or "429" in err_str
                     or "rate_limit_exceeded" in err_str
                 )
-                if is_rate_limit and attempt < self.max_rate_limit_retries:
+                is_daily_limit = "requests per day" in err_str.lower() or "(rpd)" in err_str.lower()
+                if is_rate_limit and not is_daily_limit and attempt < self.max_rate_limit_retries:
                     wait_s = self._parse_retry_after_seconds(err_str, attempt)
                     await asyncio.sleep(wait_s)
                     continue
