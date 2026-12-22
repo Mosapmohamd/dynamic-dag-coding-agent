@@ -2,7 +2,7 @@ default_provider: groq
 default_model: groq/openai/gpt-oss-120b
 
 models:
-  # Large Planner model (reserved for high-level planning, architecture, and replanning)
+  # Large Planner model (high-level planning, architecture, and replanning)
   - id: groq-gpt-oss-120b
     litellm_model: groq/openai/gpt-oss-120b
     provider: groq
@@ -20,9 +20,9 @@ models:
     local: false
     enabled: true
 
-  # Medium Executor model (higher daily RPD quota; handles coding, testing, and Planner fallback)
-  - id: groq-llama-70b
-    litellm_model: groq/llama-3.3-70b-versatile
+  # Medium Executor model (coding, debugging, testing, verification, integration + Planner fallback)
+  - id: groq-qwen3.8-27b
+    litellm_model: groq/qwen/qwen3.8-27b
     provider: groq
     api_key_env: GROQ_API_KEY
     tier: medium
@@ -35,15 +35,15 @@ models:
       - planning
     context_window: 131072
     max_output_tokens: 2560
-    cost_per_1k_input_usd: 0.00059
-    cost_per_1k_output_usd: 0.00079
+    cost_per_1k_input_usd: 0.00020
+    cost_per_1k_output_usd: 0.00040
     supports_tool_calling: true
     local: false
     enabled: true
 
-  # Fast Executor model (very high daily RPD quota; handles scaffolding, docs, and simple coding)
-  - id: groq-llama-8b
-    litellm_model: groq/llama-3.1-8b-instant
+  # Fast Executor model (scaffolding, docs, simple coding + final fallback)
+  - id: groq-gpt-oss-20b
+    litellm_model: groq/openai/gpt-oss-20b
     provider: groq
     api_key_env: GROQ_API_KEY
     tier: fast
@@ -56,8 +56,8 @@ models:
       - testing
     context_window: 131072
     max_output_tokens: 2560
-    cost_per_1k_input_usd: 0.00005
-    cost_per_1k_output_usd: 0.00008
+    cost_per_1k_input_usd: 0.000075
+    cost_per_1k_output_usd: 0.00030
     supports_tool_calling: true
     local: false
     enabled: true
