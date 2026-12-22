@@ -1,8 +1,10 @@
 """Core engine exports."""
 
+from __future__ import annotations
+
+from typing import Any
+
 from dag_agent.core.dag_engine import DAGEngine, DAGValidationError
-from dag_agent.core.orchestrator import Orchestrator
-from dag_agent.core.scheduler import DAGScheduler, SchedulerOutcome
 
 __all__ = [
     "DAGEngine",
@@ -11,3 +13,15 @@ __all__ = [
     "Orchestrator",
     "SchedulerOutcome",
 ]
+
+
+def __getattr__(name: str) -> Any:
+    if name == "Orchestrator":
+        from dag_agent.core.orchestrator import Orchestrator
+
+        return Orchestrator
+    if name in ("DAGScheduler", "SchedulerOutcome"):
+        from dag_agent.core.scheduler import DAGScheduler, SchedulerOutcome
+
+        return DAGScheduler if name == "DAGScheduler" else SchedulerOutcome
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

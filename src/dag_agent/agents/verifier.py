@@ -101,9 +101,16 @@ class VerificationEngine:
     async def _run_command_check(
         name: str, command: str, cwd: Path, timeout: int
     ) -> VerificationCheck:
+        # Defensively strip accidental tool prefixes (e.g. "run_command:pytest")
+        cleaned_cmd = command.strip()
+        for prefix in ("run_command:", "shell:", "bash:", "cmd:"):
+            if cleaned_cmd.lower().startswith(prefix):
+                cleaned_cmd = cleaned_cmd[len(prefix) :].strip()
+                break
+
         try:
             proc = await asyncio.create_subprocess_shell(
-                command,
+                cleaned_cmd,
                 cwd=str(cwd),
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,

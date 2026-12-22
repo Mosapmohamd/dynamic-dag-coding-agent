@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import json
+import platform
 from typing import Any
 from uuid import uuid4
 
-from dag_agent.core import DAGEngine, DAGValidationError
+from dag_agent.core.dag_engine import DAGEngine, DAGValidationError
 from dag_agent.llm import LLMClient, ModelRouter, extract_json_object
 from dag_agent.schemas import (
     AgentSpec,
@@ -50,6 +51,9 @@ CRITICAL RULES:
 - Maximize safe parallelism: independent tasks should have no unnecessary dependency edges AND non-overlapping "owned_paths".
 - Keep task granularity practical so each task can be completed cleanly in an isolated Git worktree.
 - Available tool names: ["read_file", "write_file", "list_files", "search_files", "run_command", "git_status", "git_diff"].
+- IMPORTANT for "verification_commands":
+  * Expected output file existence and Python syntax are ALREADY verified automatically. Leave "verification_commands": [] for scaffolding, config, and documentation tasks.
+  * When you DO include a verification command, write ONLY a raw executable command (NEVER prefix with "run_command:" or tool names) that works on the host OS (prefer cross-platform commands like "python -m pytest" or "python -c ..." rather than Unix-only commands like "ls -R").
 
 Return ONLY a valid JSON object matching this exact schema:
 {
@@ -152,6 +156,7 @@ class PlannerAgent:
                 "role": "user",
                 "content": json.dumps(
                     {
+                        "host_os": platform.system(),
                         "project_name": request.project_name,
                         "original_prompt": request.prompt,
                         "requirements": requirements.model_dump(mode="json"),

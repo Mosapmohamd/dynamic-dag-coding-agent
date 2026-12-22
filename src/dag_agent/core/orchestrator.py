@@ -7,13 +7,11 @@ import time
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 
-from dag_agent.agents import (
-    AgentRuntime,
-    IntegrationEngine,
-    PlannerAgent,
-    SubagentGenerator,
-    VerificationEngine,
-)
+from dag_agent.agents.generator import SubagentGenerator
+from dag_agent.agents.integrator import IntegrationEngine
+from dag_agent.agents.planner import PlannerAgent
+from dag_agent.agents.runtime import AgentRuntime
+from dag_agent.agents.verifier import VerificationEngine
 from dag_agent.config import (
     AppSettings,
     ModelsRegistryConfig,
