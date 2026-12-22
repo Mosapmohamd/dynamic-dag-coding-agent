@@ -2,6 +2,7 @@ default_provider: groq
 default_model: groq/openai/gpt-oss-120b
 
 models:
+  # Large Planner model (reserved for high-level planning, architecture, and replanning)
   - id: groq-gpt-oss-120b
     litellm_model: groq/openai/gpt-oss-120b
     provider: groq
@@ -10,14 +11,7 @@ models:
     capabilities:
       - planning
       - architecture
-      - coding
-      - reasoning
-      - debugging
-      - testing
-      - verification
-      - integration
-      - documentation
-      - scaffolding
+      - replanning
     context_window: 131072
     max_output_tokens: 2560
     cost_per_1k_input_usd: 0.00015
@@ -26,26 +20,28 @@ models:
     local: false
     enabled: true
 
+  # Medium Executor model (higher daily RPD quota; handles coding, testing, and Planner fallback)
   - id: groq-llama-70b
     litellm_model: groq/llama-3.3-70b-versatile
     provider: groq
     api_key_env: GROQ_API_KEY
-    tier: high
+    tier: medium
     capabilities:
-      - planning
-      - architecture
       - coding
       - debugging
+      - testing
       - verification
       - integration
+      - planning
     context_window: 131072
     max_output_tokens: 2560
     cost_per_1k_input_usd: 0.00059
     cost_per_1k_output_usd: 0.00079
     supports_tool_calling: true
     local: false
-    enabled: false
+    enabled: true
 
+  # Fast Executor model (very high daily RPD quota; handles scaffolding, docs, and simple coding)
   - id: groq-llama-8b
     litellm_model: groq/llama-3.1-8b-instant
     provider: groq
@@ -56,13 +52,15 @@ models:
       - scaffolding
       - summarization
       - simple_coding
+      - coding
+      - testing
     context_window: 131072
-    max_output_tokens: 4096
+    max_output_tokens: 2560
     cost_per_1k_input_usd: 0.00005
     cost_per_1k_output_usd: 0.00008
     supports_tool_calling: true
     local: false
-    enabled: false
+    enabled: true
 
   - id: ollama-qwen-coder
     litellm_model: ollama/qwen2.5-coder:14b

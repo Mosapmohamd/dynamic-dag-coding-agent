@@ -79,9 +79,18 @@ class LiteLLMClient:
     ) -> None:
         self.max_rate_limit_retries = max_rate_limit_retries
         self._pricing: dict[str, ModelEntry] = {}
+        self._fallback_order: list[str] = []
         if models_config:
             for entry in models_config.models:
                 self._pricing[entry.litellm_model] = entry
+                if entry.enabled:
+                    self._fallback_order.append(entry.litellm_model)
+
+    def _next_fallback_model(self, current_model: str, tried: set[str]) -> str | None:
+        for candidate in self._fallback_order:
+            if candidate != current_model and candidate not in tried:
+                return candidate
+        return None
 
     @staticmethod
     def _parse_retry_after_seconds(error_text: str, attempt: int) -> float:
@@ -130,7 +139,12 @@ class LiteLLMClient:
             kwargs["response_format"] = {"type": "json_object"}
 
         raw = None
-        for attempt in range(self.max_rate_limit_retries + 1):
+        active_model = model
+        tried_models: set[str] = {active_model}
+        attempt = 0
+
+        while True:
+            kwargs["model"] = active_model
             try:
                 raw = await litellm.acompletion(**kwargs)
                 break
@@ -141,14 +155,31 @@ class LiteLLMClient:
                     or "429" in err_str
                     or "rate_limit_exceeded" in err_str
                 )
-                is_daily_limit = "requests per day" in err_str.lower() or "(rpd)" in err_str.lower()
-                if is_rate_limit and not is_daily_limit and attempt < self.max_rate_limit_retries:
+                is_daily_limit = (
+                    "requests per day" in err_str.lower()
+                    or "(rpd)" in err_str.lower()
+                    or "tokens per day" in err_str.lower()
+                )
+                is_blocked = "model_permission_blocked" in err_str.lower()
+
+                if is_daily_limit or is_blocked:
+                    fallback = self._next_fallback_model(active_model, tried_models)
+                    if fallback:
+                        active_model = fallback
+                        tried_models.add(fallback)
+                        attempt = 0
+                        continue
+                    raise
+
+                if is_rate_limit and attempt < self.max_rate_limit_retries:
                     wait_s = self._parse_retry_after_seconds(err_str, attempt)
+                    attempt += 1
                     await asyncio.sleep(wait_s)
                     continue
                 raise
 
         assert raw is not None
+        model = active_model
         choice = raw.choices[0]
         msg = choice.message
 

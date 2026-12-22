@@ -126,8 +126,12 @@ class SubagentGenerator:
         # Scope write permissions to owned_paths (fallback to '**' only if no owned_paths declared)
         unique_write_paths = list(dict.fromkeys(owned_paths)) or ["**"]
 
+        # Reserve the high-tier Planner model for planning; execute workers on medium/fast models
+        worker_complexity = (
+            TaskComplexity.MEDIUM if max_complexity == TaskComplexity.HIGH else max_complexity
+        )
         model_cfg = self.model_router.select_model(
-            complexity=max_complexity,
+            complexity=worker_complexity,
             required_capabilities=sorted(caps_set),
             require_tool_calling=True,
         )
