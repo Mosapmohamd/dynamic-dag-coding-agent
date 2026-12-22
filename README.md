@@ -6,7 +6,7 @@ A local-first, Python-based **Dynamic Multi-Agent Software Development System** 
 
 - **Dynamic Team & DAG Generation (No Fixed Roles):** The Planner Agent analyzes requirements, detects blocking ambiguities, decomposes work into tasks with explicit acceptance criteria, and generates specialized subagents tailored to the project.
 - **Validated & Mutable DAG Engine:** Built on `NetworkX`, enforcing acyclicity, valid dependencies, and atomic runtime mutations (`split_task`, `add_task`, `remove_task`, `merge_tasks`, `update_dependencies`, `reassign_task`, `replace_agent`) while preserving completed tasks.
-- **Unified LLM Routing (Groq Default):** Powered by `LiteLLM` with Groq pre-configured (`groq/llama-3.3-70b-versatile`, `groq/qwen/qwen3-32b`, `groq/llama-3.1-8b-instant`) plus optional local Ollama / OpenAI / Gemini / Anthropic support via `configs/models.yaml`.
+- **Unified LLM Routing (Groq Default):** Powered by `LiteLLM` with Groq pre-configured (`groq/openai/gpt-oss-120b` default) plus optional Groq / local Ollama / OpenAI / Gemini / Anthropic support via `configs/models.yaml`.
 - **Parallel Git Worktree Isolation:** Independent DAG tasks run concurrently in isolated `git worktree` branches and merge cleanly into `main` with conflict detection and rollback on failed verification.
 - **Least-Privilege Tool Security & Approval Gates:** Workspace path jailing, per-agent tool allowlists, write-path scoping, blocked dangerous commands, and interactive human approval gates for sensitive operations.
 - **CLI & Local Web Dashboard:** Live Rich CLI (`dag-agent`) + FastAPI/WebSocket control plane + React/Vite dashboard showing live DAG stages, generated subagents, execution traces, pending approvals, and Section 12 KPIs.

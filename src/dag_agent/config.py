@@ -28,7 +28,7 @@ class ModelEntry(BaseModel):
 
 class ModelsRegistryConfig(BaseModel):
     default_provider: str = "groq"
-    default_model: str = "groq/llama-3.3-70b-versatile"
+    default_model: str = "groq/openai/gpt-oss-120b"
     models: list[ModelEntry] = Field(default_factory=list)
 
 
@@ -62,8 +62,8 @@ class AppSettings(BaseSettings):
         extra="ignore",
     )
 
-    default_model: str = "groq/llama-3.3-70b-versatile"
-    fast_model: str = "groq/llama-3.1-8b-instant"
+    default_model: str = "groq/openai/gpt-oss-120b"
+    fast_model: str = "groq/openai/gpt-oss-120b"
     max_concurrency: int = 4
     runs_dir: Path = Path(".runs")
     configs_dir: Path = Path("configs")

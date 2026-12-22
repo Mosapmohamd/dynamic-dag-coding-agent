@@ -1,7 +1,31 @@
 default_provider: groq
-default_model: groq/llama-3.3-70b-versatile
+default_model: groq/openai/gpt-oss-120b
 
 models:
+  - id: groq-gpt-oss-120b
+    litellm_model: groq/openai/gpt-oss-120b
+    provider: groq
+    api_key_env: GROQ_API_KEY
+    tier: high
+    capabilities:
+      - planning
+      - architecture
+      - coding
+      - reasoning
+      - debugging
+      - testing
+      - verification
+      - integration
+      - documentation
+      - scaffolding
+    context_window: 131072
+    max_output_tokens: 8192
+    cost_per_1k_input_usd: 0.00015
+    cost_per_1k_output_usd: 0.00075
+    supports_tool_calling: true
+    local: false
+    enabled: true
+
   - id: groq-llama-70b
     litellm_model: groq/llama-3.3-70b-versatile
     provider: groq
@@ -20,25 +44,7 @@ models:
     cost_per_1k_output_usd: 0.00079
     supports_tool_calling: true
     local: false
-    enabled: true
-
-  - id: groq-qwen-32b
-    litellm_model: groq/qwen/qwen3-32b
-    provider: groq
-    api_key_env: GROQ_API_KEY
-    tier: medium
-    capabilities:
-      - coding
-      - reasoning
-      - testing
-      - verification
-    context_window: 131072
-    max_output_tokens: 8192
-    cost_per_1k_input_usd: 0.00029
-    cost_per_1k_output_usd: 0.00059
-    supports_tool_calling: true
-    local: false
-    enabled: true
+    enabled: false
 
   - id: groq-llama-8b
     litellm_model: groq/llama-3.1-8b-instant
@@ -56,7 +62,7 @@ models:
     cost_per_1k_output_usd: 0.00008
     supports_tool_calling: true
     local: false
-    enabled: true
+    enabled: false
 
   - id: ollama-qwen-coder
     litellm_model: ollama/qwen2.5-coder:14b

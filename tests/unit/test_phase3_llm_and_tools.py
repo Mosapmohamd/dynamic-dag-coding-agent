@@ -22,10 +22,10 @@ def test_model_router_selects_by_complexity() -> None:
     router = ModelRouter(cfg)
 
     high = router.select_model(TaskComplexity.HIGH, ["planning", "architecture"])
-    assert high.litellm_model == "groq/llama-3.3-70b-versatile"
+    assert high.litellm_model == "groq/openai/gpt-oss-120b"
 
     low = router.select_model(TaskComplexity.LOW, ["documentation"])
-    assert low.litellm_model == "groq/llama-3.1-8b-instant"
+    assert low.litellm_model == "groq/openai/gpt-oss-120b"
 
 
 def test_extract_json_object_handles_fences_and_think_blocks() -> None:
