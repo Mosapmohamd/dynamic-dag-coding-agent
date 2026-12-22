@@ -1,0 +1,76 @@
+default_provider: groq
+default_model: groq/llama-3.3-70b-versatile
+
+models:
+  - id: groq-llama-70b
+    litellm_model: groq/llama-3.3-70b-versatile
+    provider: groq
+    api_key_env: GROQ_API_KEY
+    tier: high
+    capabilities:
+      - planning
+      - architecture
+      - coding
+      - debugging
+      - verification
+      - integration
+    context_window: 131072
+    max_output_tokens: 8192
+    cost_per_1k_input_usd: 0.00059
+    cost_per_1k_output_usd: 0.00079
+    supports_tool_calling: true
+    local: false
+    enabled: true
+
+  - id: groq-qwen-32b
+    litellm_model: groq/qwen/qwen3-32b
+    provider: groq
+    api_key_env: GROQ_API_KEY
+    tier: medium
+    capabilities:
+      - coding
+      - reasoning
+      - testing
+      - verification
+    context_window: 131072
+    max_output_tokens: 8192
+    cost_per_1k_input_usd: 0.00029
+    cost_per_1k_output_usd: 0.00059
+    supports_tool_calling: true
+    local: false
+    enabled: true
+
+  - id: groq-llama-8b
+    litellm_model: groq/llama-3.1-8b-instant
+    provider: groq
+    api_key_env: GROQ_API_KEY
+    tier: fast
+    capabilities:
+      - documentation
+      - scaffolding
+      - summarization
+      - simple_coding
+    context_window: 131072
+    max_output_tokens: 4096
+    cost_per_1k_input_usd: 0.00005
+    cost_per_1k_output_usd: 0.00008
+    supports_tool_calling: true
+    local: false
+    enabled: true
+
+  - id: ollama-qwen-coder
+    litellm_model: ollama/qwen2.5-coder:14b
+    provider: ollama
+    api_key_env: null
+    tier: medium
+    capabilities:
+      - coding
+      - testing
+      - documentation
+    context_window: 32768
+    max_output_tokens: 4096
+    cost_per_1k_input_usd: 0.0
+    cost_per_1k_output_usd: 0.0
+    supports_tool_calling: true
+    local: true
+    enabled: false

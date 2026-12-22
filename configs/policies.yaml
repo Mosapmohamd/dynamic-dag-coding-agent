@@ -1,0 +1,32 @@
+execution:
+  max_concurrent_workers: 4
+  default_task_timeout_seconds: 300
+  default_max_retries: 2
+  default_max_agent_steps: 25
+  default_max_tokens_per_task: 32000
+  max_replan_attempts: 3
+  retry_backoff_seconds: 2.0
+
+security:
+  require_approval_for_sensitive_commands: true
+  blocked_command_patterns:
+    - "rm -rf /"
+    - "format "
+    - "mkfs"
+    - "shutdown"
+    - "reboot"
+    - "DROP DATABASE"
+    - "DROP SCHEMA"
+  approval_required_patterns:
+    - "rm -rf"
+    - "Remove-Item -Recurse -Force"
+    - "git push"
+    - "git reset --hard"
+    - "DROP TABLE"
+    - "TRUNCATE TABLE"
+    - "DELETE FROM"
+    - "pip install"
+    - "npm install -g"
+    - "docker rm"
+    - "curl .*\\|.*sh"
+  max_file_size_bytes: 2097152
