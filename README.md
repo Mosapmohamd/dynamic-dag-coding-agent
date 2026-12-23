@@ -2,6 +2,8 @@
 
 > **Dynamic Multi-Agent Software Development System** — Autonomous requirement analysis, dynamic agent team generation, DAG-based parallel execution, Git worktree isolation, automated verification, and failure-driven DAG replanning.
 
+[![CI](https://github.com/Mosapmohamd/dynamic-dag-coding-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/Mosapmohamd/dynamic-dag-coding-agent/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Control%20Plane-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![React + Vite](https://img.shields.io/badge/React%20%2B%20Vite-Live%20Dashboard-61DAFB?logo=react&logoColor=black)](https://vitejs.dev/)
@@ -70,7 +72,9 @@ flowchart TD
 
 ## Verified End-to-End Smoke Benchmark
 
-In live validation on Groq (`smoke-todo-api`, Run ID `cf2b690869f2`), the system dynamically planned a 4-stage, 6-task DAG (with a 3-way parallel stage), spawned 6 specialized subagents, generated a complete FastAPI Todo REST API with Pydantic models, in-memory storage, documentation, and a passing `pytest` suite, and merged every branch cleanly into `main`:
+![Live Web Dashboard — 6/6 Tasks Completed](docs/dashboard-demo.png)
+
+In live validation on Groq (`smoke-todo-api`, Run ID `cf2b690869f2`), the system dynamically planned a 4-stage, 6-task DAG (with a 3-way parallel stage), spawned 6 specialized subagents, generated a complete FastAPI Todo REST API with Pydantic models, in-memory storage, documentation, and a passing `pytest` suite, and merged every branch cleanly into `main` (see full [Evaluation Report](docs/evaluation_report.md)):
 
 | Metric (BRD Section 12) | Measured Result |
 |---|---|
