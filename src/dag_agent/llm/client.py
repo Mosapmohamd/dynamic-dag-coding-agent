@@ -161,7 +161,11 @@ class LiteLLMClient:
                     or "tokens per day" in err_str.lower()
                 )
                 is_blocked = "model_permission_blocked" in err_str.lower()
-                is_json_truncated = "json_validate_failed" in err_str.lower()
+                is_json_truncated = (
+                    "json_validate_failed" in err_str.lower()
+                    or "failed to validate json" in err_str.lower()
+                    or "failed to generate json" in err_str.lower()
+                )
 
                 if is_json_truncated and "response_format" in kwargs:
                     # Retry without strict server-side JSON mode so reasoning models don't 400;

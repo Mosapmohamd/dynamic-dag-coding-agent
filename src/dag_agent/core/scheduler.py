@@ -380,13 +380,13 @@ class DAGScheduler:
                 )
             )
             return True
-        except (DAGValidationError, ValueError, KeyError) as exc:
+        except Exception as exc:
             await self.emit(
                 ExecutionEvent(
                     run_id=run_id,
                     event_type=EventType.TASK_FAILED,
                     task_id=failed_task.task_id,
-                    message=f"Replanning failed validation: {exc}",
+                    message=f"Replanning failed: {exc}",
                 )
             )
             return False
