@@ -42,6 +42,11 @@ interface ApprovalRequest {
   details: string;
 }
 
+interface WorkspaceFile {
+  path: string;
+  size_bytes: number;
+}
+
 interface RunDetail {
   run: RunSummary & { workspace_path?: string };
   dag: { version: number; tasks: TaskNode[]; notes?: string } | null;
@@ -64,6 +69,9 @@ export default function App() {
   const [prompt, setPrompt] = useState('');
   const [autoApprove, setAutoApprove] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [files, setFiles] = useState<WorkspaceFile[]>([]);
+  const [selectedFile, setSelectedFile] = useState<string | null>(null);
+  const [fileContent, setFileContent] = useState<string>('');
 
   const loadRuns = async () => {
     const res = await fetch('/api/runs');
@@ -81,6 +89,22 @@ export default function App() {
     if (res.ok) {
       setDetail(await res.json());
     }
+    const filesRes = await fetch(`/api/runs/${runId}/files`);
+    if (filesRes.ok) {
+      const fdata = await filesRes.json();
+      setFiles(fdata.files || []);
+    }
+  };
+
+  const openFile = async (runId: string, relPath: string) => {
+    setSelectedFile(relPath);
+    const res = await fetch(`/api/runs/${runId}/files/content?path=${encodeURIComponent(relPath)}`);
+    if (res.ok) {
+      const data = await res.json();
+      setFileContent(data.content || '');
+    } else {
+      setFileContent('Unable to read file.');
+    }
   };
 
   useEffect(() => {
@@ -91,6 +115,8 @@ export default function App() {
 
   useEffect(() => {
     if (!selectedRunId) return;
+    setSelectedFile(null);
+    setFileContent('');
     loadDetail(selectedRunId);
 
     const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
@@ -329,6 +355,62 @@ export default function App() {
                 </div>
               </div>
             )}
+
+            <div className="card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                <h3 style={{ margin: 0 }}>Generated Workspace Files ({files.length})</h3>
+                <a
+                  href={`/api/runs/${detail.run.run_id}/download`}
+                  style={{
+                    background: '#16a34a',
+                    color: '#fff',
+                    padding: '6px 12px',
+                    borderRadius: 8,
+                    fontSize: 12,
+                    fontWeight: 600,
+                    textDecoration: 'none',
+                  }}
+                >
+                  Download ZIP
+                </a>
+              </div>
+              {files.length === 0 ? (
+                <div style={{ color: '#94a3b8', fontSize: 13 }}>No files generated yet.</div>
+              ) : (
+                <div className="grid-2">
+                  <div className="logs" style={{ maxHeight: 260 }}>
+                    {files.map((f) => (
+                      <div
+                        key={f.path}
+                        onClick={() => openFile(detail.run.run_id, f.path)}
+                        style={{
+                          padding: '5px 8px',
+                          borderRadius: 6,
+                          cursor: 'pointer',
+                          background: selectedFile === f.path ? '#1e293b' : 'transparent',
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                        }}
+                      >
+                        <span>{f.path}</span>
+                        <span style={{ color: '#64748b' }}>{f.size_bytes} B</span>
+                      </div>
+                    ))}
+                  </div>
+                  <pre
+                    className="logs"
+                    style={{
+                      margin: 0,
+                      maxHeight: 260,
+                      whiteSpace: 'pre-wrap',
+                      wordBreak: 'break-word',
+                    }}
+                  >
+                    {selectedFile ? fileContent : 'Click a file on the left to inspect its generated code.'}
+                  </pre>
+                </div>
+              )}
+            </div>
           </>
         )}
       </main>

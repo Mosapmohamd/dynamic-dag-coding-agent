@@ -54,12 +54,22 @@ class WorkspaceManager:
         if not email_check.stdout.strip():
             self._run_git(["config", "user.email", "dag-agent@local"])
 
-        # Ensure .worktrees/ is ignored inside the generated repo
+        # Ensure transient build/cache/worktree artifacts are ignored inside the generated repo
         gitignore = self.workspace_root / ".gitignore"
         existing = gitignore.read_text(encoding="utf-8") if gitignore.exists() else ""
-        if ".worktrees/" not in existing:
-            addition = ("\n" if existing and not existing.endswith("\n") else "") + ".worktrees/\n"
-            gitignore.write_text(existing + addition, encoding="utf-8")
+        required_ignores = [
+            ".worktrees/",
+            "__pycache__/",
+            "*.py[cod]",
+            ".pytest_cache/",
+            "node_modules/",
+            ".next/",
+            "dist/",
+        ]
+        missing = [pat for pat in required_ignores if pat not in existing]
+        if missing:
+            prefix = "\n" if existing and not existing.endswith("\n") else ""
+            gitignore.write_text(existing + prefix + "\n".join(missing) + "\n", encoding="utf-8")
 
         # Create initial commit if HEAD does not exist yet
         head_check = self._run_git(["rev-parse", "--verify", "HEAD"], check=False)

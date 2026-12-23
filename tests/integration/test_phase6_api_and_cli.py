@@ -54,3 +54,26 @@ async def test_api_run_lifecycle(tmp_path: Path) -> None:
         runs_res = await client.get("/api/runs")
         assert runs_res.status_code == 200
         assert any(r["run_id"] == run_id for r in runs_res.json())
+
+        # Workspace file browser & ZIP download endpoints
+        files_res = await client.get(f"/api/runs/{run_id}/files")
+        assert files_res.status_code == 200
+        paths = [f["path"] for f in files_res.json()["files"]]
+        assert "app/backend.py" in paths
+
+        content_res = await client.get(
+            f"/api/runs/{run_id}/files/content", params={"path": "app/backend.py"}
+        )
+        assert content_res.status_code == 200
+        assert "def get_value" in content_res.json()["content"]
+
+        # Path traversal must be blocked
+        bad_res = await client.get(
+            f"/api/runs/{run_id}/files/content", params={"path": "../../secret.txt"}
+        )
+        assert bad_res.status_code == 403
+
+        zip_res = await client.get(f"/api/runs/{run_id}/download")
+        assert zip_res.status_code == 200
+        assert zip_res.headers["content-type"] == "application/zip"
+        assert len(zip_res.content) > 50
