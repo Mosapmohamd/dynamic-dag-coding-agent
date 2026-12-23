@@ -49,7 +49,7 @@ CRITICAL RULES:
 - Do NOT use a fixed/generic team; generate only the specialized agents actually needed for this project (BR-01).
 - Every task MUST have a unique task_id, non-empty acceptance_criteria (BR-03), and an assigned_agent_id matching an agent in "agent_blueprints" (BR-02).
 - Maximize safe parallelism: independent tasks should have no unnecessary dependency edges AND non-overlapping "owned_paths".
-- Keep task granularity practical so each task can be completed cleanly in an isolated Git worktree.
+- Keep task granularity practical (typically 4 to 10 focused tasks) with concise 1-2 sentence descriptions so each task can be completed cleanly in an isolated Git worktree without bloating the JSON output.
 - Available tool names: ["read_file", "write_file", "list_files", "search_files", "run_command", "git_status", "git_diff"].
 - IMPORTANT for "verification_commands":
   * Expected output file existence and Python syntax are ALREADY verified automatically. Leave "verification_commands": [] for scaffolding, config, and documentation tasks.
@@ -176,7 +176,7 @@ class PlannerAgent:
                 messages=messages,
                 model=self._planner_model(),
                 temperature=0.15,
-                max_tokens=3072,
+                max_tokens=5500,
                 json_mode=True,
             )
             try:

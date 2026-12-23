@@ -161,6 +161,14 @@ class LiteLLMClient:
                     or "tokens per day" in err_str.lower()
                 )
                 is_blocked = "model_permission_blocked" in err_str.lower()
+                is_json_truncated = "json_validate_failed" in err_str.lower()
+
+                if is_json_truncated and "response_format" in kwargs:
+                    # Retry without strict server-side JSON mode so reasoning models don't 400;
+                    # extract_json_object() will parse the returned JSON safely.
+                    kwargs.pop("response_format", None)
+                    kwargs["max_tokens"] = max(int(kwargs.get("max_tokens", 4096)), 5500)
+                    continue
 
                 if is_daily_limit or is_blocked:
                     fallback = self._next_fallback_model(active_model, tried_models)
